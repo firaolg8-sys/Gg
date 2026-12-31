@@ -81,7 +81,7 @@
 .chk.tvx-r{flex-direction:row-reverse;justify-content:space-between}.chk.tvx-r>span{flex:1;min-width:0;text-align:left}
 </style>
 </head><body>
-<title>Daybook</title>
+<title>Daybook</title><meta name="claude:search" content="Daybook, a personal daily planner and habit tracker with a month grid, gym log, meals, reading and business pages.">
 
 
 
@@ -2236,7 +2236,7 @@ function month() {
         r1 += `<th colspan="${cnt(w)}" class="wk w${w % 2}">${sd0 ? (w ? 'Week ' + w : 'Before start') : 'Week ' + (w + 1)} · ${DN[wd(parse(days[fi]))]}–${DN[wd(parse(days[li]))]}</th>`;
     }
     r1 += '<th rowspan="3">Streak</th><th rowspan="3">Goal</th><th rowspan="3">Actual</th><th rowspan="3">%</th></tr>';
-    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}${ds <= TODAY ? `<button class="offb offh" data-offday="${ds}" aria-label="Day off reason for today">${ofr(ds) ? '✎' : '⊘'}</button>` : ''}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
+    days.forEach((ds, i) => { const dt = parse(ds), c = 'w' + wk(i) % 2; r2 += `<th class="${c}"${ds === TODAY ? ' id="todayCol"' : ''}>${pad(dt.getDate())}</th>`; r3 += `<th class="${c}">${DN[wd(dt)]}</th>`; });
     r2 += '</tr>';
     r3 += '</tr>';
     const body = S.habits.map((h, hi) => {
@@ -3191,7 +3191,7 @@ function gymTab() {
         const ex = wo[m] || [], vol = ex.reduce((t, x) => t + (+x.s || 0) * (+x.r || 0) * (+x.w || 0), 0);
         return `<section class="glass"><div class="row2"><h2 style="margin:0;color:var(--ink);font-weight:700;font-size:17px">${esc(m)}</h2><span style="color:var(--dim);font-size:12px">${ex.length} exercise${ex.length === 1 ? '' : 's'}${vol ? ' · ' + Math.round(vol).toLocaleString() + ' kg volume' : ''}</span></div><div class="xr xh"><span></span><span>Exercise</span><span>Sets</span><span>Reps</span><span>Weight kg</span><span></span></div>${ex.map(x => `<div class="xr"><span class="c" style="display:grid;place-items:center;padding:0"><button class="cb" data-wk="${esc(m)}|${x.id}" aria-pressed="${!!x.d}" aria-label="Mark exercise done">${x.d ? '✓' : ''}</button></span><input data-wo="${esc(m)}|${x.id}|n" value="${esc(x.n)}" placeholder="e.g. Bench press" aria-label="Exercise"><input data-wo="${esc(m)}|${x.id}|s" type="number" min="0" inputmode="numeric" value="${esc(x.s)}" placeholder="4" aria-label="Sets"><input data-wo="${esc(m)}|${x.id}|r" type="number" min="0" inputmode="numeric" value="${esc(x.r)}" placeholder="10" aria-label="Reps"><input data-wo="${esc(m)}|${x.id}|w" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(x.w)}" placeholder="60" aria-label="Weight in kg"><button class="x" data-wd="${esc(m)}|${x.id}" aria-label="Remove exercise">✕</button></div>${exHint(x, ds)}`).join('')}<button class="ib" data-wa="${esc(m)}" style="margin-top:8px">+ Add exercise</button></section>`;
     }).join('');
-    return strip() + calHead(d, sub) + splitBar(i) + catBar('gym') + (SC.gym === 'face' ? colsOf(facePack(ds), 1) : SC.gym === 'six' ? colsOf(sixPack(ds), 1) : '<div class="rowx"><div class="col">' + gymRing(wo, ms) + restCard() + bodyCard(ds) + (secs || '<section class="glass"><div class="empty">Rest day: no workout planned.</div></section>') + '</div><div class="col">' + exProgress() + '<section class="glass"><h2><i class="ic ic-flame" aria-hidden="true"></i> Workout calories</h2>' + burn(ds) + '</section>' + meals(d) + splitCard() + '</div></div>');
+    return strip() + calHead(d, sub) + splitBar(i) + catBar('gym') + (SC.gym === 'face' ? colsOf(facePack(ds), 1) : SC.gym === 'six' ? colsOf(sixPack(ds), 1) : '<div class="rowx"><div class="col">' + gymRing(wo, ms) + bodyCard(ds) + (secs || '<section class="glass"><div class="empty">Rest day: no workout planned.</div></section>') + '</div><div class="col"><section class="glass"><h2><i class="ic ic-flame" aria-hidden="true"></i> Workout calories</h2>' + burn(ds) + '</section>' + meals(d) + restCard() + exProgress() + splitCard() + '</div></div>');
 }
 
 function setWater(ds, on) { const w = S.water[ds] || 0; if (on)
@@ -3353,7 +3353,7 @@ function tradeTab() {
     const body = TTAB === 'tv' ? tvxTab() : TTAB === 'v' ? tradeVideos() : TTAB === 't' ? tradeBox() + pStats : TTAB === 'j' ? pJournal : TTAB === 'e' ? tradeExp() : TTAB === 'd' ? tradeMove('dep') : TTAB === 'w' ? tradeMove('wd') : (!started ? startCard() : done >= 45 ? degreeCard(done) : degreeCard(done) + pCourse);
     if (TTAB === 'tv' || done >= 45 || !started)
         return strip() + subBar(TTAB, [['c', '45 days'], ['tv', IC('tvlogo') + ' TradingView'], ['t', 'Trading'], ['j', 'Journal'], ['v', IC('fx') + ' Videos'], ['e', IC('coin') + ' Expense'], ['d', IC('wallet') + ' Deposit'], ['w', IC('wallet') + ' Withdrawal']], 'tt') + (TTAB === 'tv' ? body : colsOf(body, 2));
-    return strip() + tradeCal(d, sub, st, cur ? row(n - 1) : '') + subBar(TTAB, [['c', '45 days'], ['tv', IC('tvlogo') + ' TradingView'], ['t', 'Trading'], ['j', 'Journal'], ['v', IC('fx') + ' Videos'], ['e', IC('coin') + ' Expense'], ['d', IC('wallet') + ' Deposit'], ['w', IC('wallet') + ' Withdrawal']], 'tt') + (TTAB === 'tv' ? body : colsOf(body, 2));
+    return strip() + tradeCal(d, sub, st, cur ? row(n - 1) : '') + (TTAB === 'c' && isDateKey(S.fxStart) ? rsBtn('fx') : '') + subBar(TTAB, [['c', '45 days'], ['tv', IC('tvlogo') + ' TradingView'], ['t', 'Trading'], ['j', 'Journal'], ['v', IC('fx') + ' Videos'], ['e', IC('coin') + ' Expense'], ['d', IC('wallet') + ' Deposit'], ['w', IC('wallet') + ' Withdrawal']], 'tt') + (TTAB === 'tv' ? body : colsOf(body, 2));
 }
 
 /* ===== Trading: ONE box for the Demo account and the Real account ===== */
@@ -4094,7 +4094,7 @@ function cnrTab() {
             const ds = iso(new Date(y, mo, i)), inn = cnrIn(ds), st = inn ? cnrSt(cnrN(ds)) : '', ic = st === 'd' ? '✓' : st === 'p' ? '◑' : st === 'm' ? '✕' : '';
             cells += `<button class="fd ${st} ${inn ? '' : 'off'} ${ds === TODAY ? 'now' : ''} ${ds === CNSEL ? 'sel' : ''}" data-cnr="d|${ds}" ${inn ? '' : 'disabled'} aria-label="${ds}"><span>${i}</span><small>${ic}</small></button>`;
         }
-        out += `<section class="glass"><div class="row2" style="margin-bottom:10px"><button class="ib" data-cnr="m|-1" aria-label="Previous month">‹</button><b style="font-size:17px">${MN[mo]} ${y}</b><button class="ib" data-cnr="m|1" aria-label="Next month">›</button></div><div class="fcal">${cells}</div><div style="${dim};font-size:12px;margin-top:12px">Tap a day to open its topic and activity. ✓ both done · ◑ one done · ✕ missed.</div></section>`;
+        out += `<section class="glass"><div class="row2" style="margin-bottom:10px"><button class="ib" data-cnr="m|-1" aria-label="Previous month">‹</button><b style="font-size:17px">${MN[mo]} ${y}</b><button class="ib" data-cnr="m|1" aria-label="Next month">›</button></div><div class="fcal">${cells}</div><div style="${dim};font-size:12px;margin-top:12px">Tap a day to open its topic and activity. ✓ both done · ◑ one done · ✕ missed.</div></section>`; out += rsBtn('cr');
         let sd = CNSEL && cnrIn(CNSEL) ? CNSEL : (cnrIn(ref) ? ref : '');
         if (sd) {
             const n = cnrN(sd), st = cnrSt(n), t = CNR_D[n - 1];
@@ -4114,7 +4114,7 @@ function cnrTab() {
   <section class="glass cnr-f"><h2>${cem[2]} ${cem[1]}</h2>${form}<button class="go" data-cnr="a|${k}">Add</button></section>
   <section class="glass"><h2>${cem[2]} ${cem[1]} · ${C[k].length}</h2>${cnrList(k)}</section>`;
     if (C.start)
-        out += `<div style="text-align:center"><button class="ib" data-cnr="reset">Reset 60 days</button></div>`;
+        
     return out;
 }
 
@@ -4126,6 +4126,23 @@ function fsRow(key, t, tag, rm) { const on = !!S.fs.items[key]; return `<div cla
 function fsCat(k) { const F = S.fs, cu = F.custom[k] || [], t = FSP[k].length + cu.length, d = FSP[k].filter((_, i) => F.items[k + '|' + i]).length + cu.filter(x => F.items[k + '|c|' + x.id]).length; return [d, t]; }
 
 /* Full Stack page: the 6-month plan (the link hub "made by loarif" is drawn above it by renderMbar). */
+function rsBtn(k) { return `<div style="text-align:center;margin:0 0 16px"><button class="ib" data-rs="${k}" style="padding:12px 22px">↺ Reset and start over</button></div>`; }
+document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-rs]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!b.dataset.sure) {
+        b.dataset.sure = '1'; b.textContent = 'Tap again to erase this progress';
+        setTimeout(() => { delete b.dataset.sure; b.textContent = '↺ Reset and start over'; }, 5000);
+        return;
+    }
+    const k = b.dataset.rs;
+    if (k === 'fs') { const F = S.fs; F.start = ''; F.hacked = false; F.st = {}; F.items = {}; }
+    if (k === 'cr') { S.cr.start = ''; S.cr.it = {}; }
+    if (k === 'tv') S.tv = { start: '', done: {} };
+    if (k === 'fx') { S.fxStarted = false; S.fxStart = ''; S.lessons = {}; S.lessonOn = {}; S.lskip = {}; }
+    save(); render();
+}, true);
 function fsTab() {
     return fsPlanTab();
 }
@@ -4161,7 +4178,7 @@ function fsPlanTab() {
             const ds = iso(new Date(y, mo, i)), inn = fsIn(ds), s = F.st[ds] || '', rest = inn && fsRest(ds), ic = s === 'd' ? '✓' : s === 'p' ? '◑' : s === 'm' ? '✕' : rest ? '–' : '';
             cells += `<button class="fd ${s} ${inn ? '' : 'off'} ${rest ? 'rest' : ''} ${ds === TODAY ? 'now' : ''} ${ds === FSEL ? 'sel' : ''}" data-fsd="${ds}" ${(!inn || ds > TODAY) ? 'disabled' : ''} aria-label="${ds} ${s === 'd' ? 'done' : s === 'p' ? 'partial' : s === 'm' ? 'missed' : ''}"><span>${i}</span><small>${ic}</small></button>`;
         }
-        out += `<section class="glass"><div class="row2" style="margin-bottom:10px"><button class="ib" data-fsm="-1" aria-label="Previous month">‹</button><b style="font-size:17px">${MN[mo]} ${y}</b><button class="ib" data-fsm="1" aria-label="Next month">›</button></div><div class="fcal">${cells}</div><div style="${dim};font-size:12px;margin-top:12px">Tap a day to cycle: ✓ done → ◑ partial → ✕ missed → clear. Dashed circles are rest days (not counted).</div></section>`;
+        out += `<section class="glass"><div class="row2" style="margin-bottom:10px"><button class="ib" data-fsm="-1" aria-label="Previous month">‹</button><b style="font-size:17px">${MN[mo]} ${y}</b><button class="ib" data-fsm="1" aria-label="Next month">›</button></div><div class="fcal">${cells}</div><div style="${dim};font-size:12px;margin-top:12px">Tap a day to cycle: ✓ done → ◑ partial → ✕ missed → clear. Dashed circles are rest days (not counted).</div></section>` + rsBtn('fs');
         const sd = FSEL && fsIn(FSEL) ? FSEL : (fsIn(ref) ? ref : '');
         if (sd) {
             const w = fsW(sd), st = F.st[sd], wi = [];
@@ -4451,7 +4468,7 @@ function tvxTab() {
         const ls = TVX_L.filter(l => l[1] === p), cd = ls.filter(l => isDone(l[0])).length;
         return `<section class="glass"><div class="row2"><b>Phase ${pi + 1} · ${esc(p)}</b><span style="color:var(--dim);font-size:12px">${cd}/${ls.length} · days ${ls[0][0]}–${ls[ls.length - 1][0]}</span></div>${ls.map(l => { const on = isDone(l[0]); return `<button class="chk tvx-r ${l[0] === sel ? 'now3' : ''}" data-tvxc="${l[0]}" ${started ? '' : 'disabled'} aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span><b>Day ${l[0]}</b> · ${esc(l[2])}<small class="tvx-act">${esc(l[3])}</small></span></button>`; }).join('')}</section>`;
     }).join('');
-    return hero + cal + detail + phases;
+    return hero + cal + (started ? rsBtn('tv') : '') + detail + phases;
 }
 
 function actCourseRows(ds) {
@@ -7531,7 +7548,7 @@ function goalsDraw(o) {
     o.innerHTML = `<div class="gl-card"><div class="gl-h"><b>\ud83c\udfaf Goals</b><button data-g="x" aria-label="Close">\u2715</button></div>${tabs}${body}</div>`;
 }
 function ofr(ds) { const o = offFor(ds); return o ? o.reason : (S.offDay || {})[ds]; }
-function offRow(ds) { const r = ofr(ds); return `<div class="offrow"><button data-offday="${ds}" class="${r ? 'on' : ''}">${r ? '⊘ Day off due to ' + esc(r) + ' · ✎' : '⊘ Day off? Write the reason'}</button></div>`; }
+function offRow(ds) { return ''; }
 function offPop(ds) {
     let o = document.getElementById('offPop');
     if (!o) { o = document.createElement('div'); o.id = 'offPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); }
@@ -10075,4 +10092,4 @@ try{apply()}catch(e){}
     document.addEventListener('touchend', function () { setTimeout(back, 300); }, { passive: true });
 })();
 </script></body></html>
-<style>html body #hpager.hp,html body .hp{display:block;overflow:visible;scroll-snap-type:none}html body .hp-page+.hp-page{margin-top:14px}</style></body></html>
+<style>html body #hpager.hp{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:16px;align-items:start;overflow-x:auto;scroll-snap-type:x proximity}html body #hpager>.hp-page{min-width:0;margin:0}@media(min-width:761px){html body #hpager.hp{grid-auto-columns:minmax(280px,1fr)}}</style></body></html>
